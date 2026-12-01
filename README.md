@@ -46,6 +46,17 @@ npm run codegen              # regenera los tipos desde el schema de SWAPI
 | --- | --- | --- | --- |
 | `SWAPI_GRAPHQL_URL` | No | `https://swapi-graphql.netlify.app/graphql` | Endpoint de SWAPI. Si el principal no responde se puede cambiar por `https://swapi.loquenecesito.co/graphql` sin tocar código. |
 
+## Despliegue e integración continua
+
+**CI (GitHub Actions).** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada push a `main` y en cada pull request. Instala con `npm ci` y corre `lint`, `typecheck`, `test` y `build`. La versión de Node sale de [`.nvmrc`](.nvmrc).
+
+**CD (Vercel).** El proyecto se despliega con la integración de Git de Vercel ([`vercel.json`](vercel.json) fija el framework y los comandos):
+
+1. En [vercel.com/new](https://vercel.com/new) importar el repositorio `prueba_arquib` (Vercel detecta Next.js).
+2. En *Settings → Environment Variables* definir `SWAPI_GRAPHQL_URL` (opcional, tiene valor por defecto).
+3. Cada push a `main` publica en producción y cada pull request recibe una URL de preview.
+4. Recomendado: en GitHub, *Settings → Branches*, proteger `main` y exigir el check **CI / Lint, tipos, pruebas y build** antes de hacer merge.
+
 ## Estructura
 
 ```
