@@ -1,12 +1,12 @@
 import { CombinedGraphQLErrors } from "@apollo/client";
 import { cache } from "react";
-import type { CharacterDetailsFragment } from "@/gql/graphql";
 import { GET_CHARACTER_DETAIL } from "@/graphql/characters";
 import { getClient } from "@/lib/apollo/server-client";
-import { formatGender, isPresent } from "./format";
+import { type CharacterDetail, toCharacterDetail } from "./character-detail";
+import { formatGender, isKnown, isPresent } from "./format";
 
 export type CharacterResult =
-  | { status: "found"; character: CharacterDetailsFragment }
+  | { status: "found"; detail: CharacterDetail }
   | { status: "not-found" }
   | { status: "error" };
 
@@ -20,9 +20,8 @@ export const getCharacter = cache(async (id: string): Promise<CharacterResult> =
       query: GET_CHARACTER_DETAIL,
       variables: { id },
     });
-    return data?.person
-      ? { status: "found", character: data.person }
-      : { status: "not-found" };
+    const detail = toCharacterDetail(data);
+    return detail ? { status: "found", detail } : { status: "not-found" };
   } catch (error) {
     // El API respondió pero rechazó el ID → no existe; cualquier otro caso es error.
     if (CombinedGraphQLErrors.is(error)) return { status: "not-found" };
@@ -32,24 +31,23 @@ export const getCharacter = cache(async (id: string): Promise<CharacterResult> =
 });
 
 /** Texto corto para la etiqueta <meta name="description">. */
-export function describeCharacter(character: CharacterDetailsFragment): string {
-  const films = (character.filmConnection?.films ?? [])
-    .filter(isPresent)
-    .map((film) => film.title)
-    .filter(isPresent);
+export function describeCharacter({ character, films: characterFilms }: CharacterDetail): string {
+  const films = characterFilms.map((film) => film.title).filter(isPresent);
 
-  const parts = [
-    `${character.name ?? "Personaje"} · ${formatGender(character.gender)}`,
-    character.birthYear && character.birthYear !== "unknown"
-      ? `nacido en ${character.birthYear}`
-      : null,
-    character.homeworld?.name ? `de ${character.homeworld.name}` : null,
+  // El API puede no traer género, nacimiento ni planeta: solo usamos lo que exista.
+  const details = [
+    isKnown(character.gender) ? formatGender(character.gender) : null,
+    isKnown(character.birthYear) ? `nacido en ${character.birthYear}` : null,
+    isKnown(character.homeworld?.name) ? `de ${character.homeworld?.name}` : null,
   ].filter(isPresent);
+  const intro = details.length
+    ? `${character.name ?? "Personaje"} · ${details.join(", ")}.`
+    : `${character.name ?? "Personaje"}, personaje de Star Wars.`;
 
   const filmsText =
     films.length > 0
       ? ` Aparece en ${films.length} ${films.length === 1 ? "película" : "películas"}: ${films.join(", ")}.`
       : "";
 
-  return `${parts.join(", ")}.${filmsText}`;
+  return `${intro}${filmsText}`;
 }

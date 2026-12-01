@@ -18,16 +18,16 @@ type Documents = {
     "\n  query GetCharacters($first: Int, $after: String) {\n    allPeople(first: $first, after: $after) {\n      totalCount\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n      people {\n        ...CharacterSummary\n      }\n    }\n  }\n": typeof types.GetCharactersDocument,
     "\n  query GetAllCharacters {\n    allPeople {\n      totalCount\n      people {\n        ...CharacterSummary\n      }\n    }\n  }\n": typeof types.GetAllCharactersDocument,
     "\n  fragment FilmDetails on Film {\n    id\n    title\n    episodeID\n    director\n    releaseDate\n    planetConnection {\n      planets {\n        id\n        name\n      }\n    }\n  }\n": typeof types.FilmDetailsFragmentDoc,
-    "\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n    filmConnection {\n      films {\n        ...FilmDetails\n      }\n    }\n  }\n": typeof types.CharacterDetailsFragmentDoc,
-    "\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n  }\n": typeof types.GetCharacterDetailDocument,
+    "\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n  }\n": typeof types.CharacterDetailsFragmentDoc,
+    "\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n    allFilms {\n      films {\n        ...FilmDetails\n        characterConnection {\n          characters {\n            id\n          }\n        }\n      }\n    }\n  }\n": typeof types.GetCharacterDetailDocument,
 };
 const documents: Documents = {
     "\n  fragment CharacterSummary on Person {\n    id\n    name\n    gender\n    birthYear\n    species {\n      id\n      name\n    }\n  }\n": types.CharacterSummaryFragmentDoc,
     "\n  query GetCharacters($first: Int, $after: String) {\n    allPeople(first: $first, after: $after) {\n      totalCount\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n      people {\n        ...CharacterSummary\n      }\n    }\n  }\n": types.GetCharactersDocument,
     "\n  query GetAllCharacters {\n    allPeople {\n      totalCount\n      people {\n        ...CharacterSummary\n      }\n    }\n  }\n": types.GetAllCharactersDocument,
     "\n  fragment FilmDetails on Film {\n    id\n    title\n    episodeID\n    director\n    releaseDate\n    planetConnection {\n      planets {\n        id\n        name\n      }\n    }\n  }\n": types.FilmDetailsFragmentDoc,
-    "\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n    filmConnection {\n      films {\n        ...FilmDetails\n      }\n    }\n  }\n": types.CharacterDetailsFragmentDoc,
-    "\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n  }\n": types.GetCharacterDetailDocument,
+    "\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n  }\n": types.CharacterDetailsFragmentDoc,
+    "\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n    allFilms {\n      films {\n        ...FilmDetails\n        characterConnection {\n          characters {\n            id\n          }\n        }\n      }\n    }\n  }\n": types.GetCharacterDetailDocument,
 };
 
 /**
@@ -63,11 +63,11 @@ export function graphql(source: "\n  fragment FilmDetails on Film {\n    id\n   
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n    filmConnection {\n      films {\n        ...FilmDetails\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n    filmConnection {\n      films {\n        ...FilmDetails\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  fragment CharacterDetails on Person {\n    id\n    name\n    birthYear\n    gender\n    height\n    mass\n    hairColor\n    skinColor\n    eyeColor\n    homeworld {\n      id\n      name\n    }\n    species {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n  }\n"): (typeof documents)["\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n  }\n"];
+export function graphql(source: "\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n    allFilms {\n      films {\n        ...FilmDetails\n        characterConnection {\n          characters {\n            id\n          }\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetCharacterDetail($id: ID!) {\n    person(id: $id) {\n      ...CharacterDetails\n    }\n    allFilms {\n      films {\n        ...FilmDetails\n        characterConnection {\n          characters {\n            id\n          }\n        }\n      }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
