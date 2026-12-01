@@ -28,3 +28,16 @@ describe("CharacterCard", () => {
     expect(onSelect).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("CharacterCard sin datos opcionales", () => {
+  it("no muestra 'Desconocido' cuando el API solo trae el nombre", () => {
+    render(
+      <CharacterCard
+        character={{ id: "x", name: "Yoda", gender: null, birthYear: null, species: null }}
+        onSelect={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Yoda" })).toBeInTheDocument();
+    expect(screen.queryByText(/Desconocido/)).not.toBeInTheDocument();
+  });
+});
