@@ -1,0 +1,28 @@
+.header {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: #4fb3ff;
+  font-size: 0.95rem;
+}
+
+.title {
+  margin: 0;
+  color: #ffe81f;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.subtitle {
+  max-width: 640px;
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
