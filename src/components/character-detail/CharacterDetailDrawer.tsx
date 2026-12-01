@@ -1,13 +1,15 @@
 "use client";
 
 import { Button, Drawer, Grid } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CharacterDetailsFragment } from "@/gql/graphql";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useCharacterDetail } from "@/hooks/useCharacterDetail";
 import { CharacterDetailContent } from "./CharacterDetailContent";
 import { CharacterDetailSkeleton } from "./CharacterDetailSkeleton";
+
+const DEFAULT_TITLE = "Star Wars · Personajes";
 
 type CharacterDetailDrawerProps = {
   /** ID abierto según la URL; `null` significa cerrado. */
@@ -36,11 +38,23 @@ export function CharacterDetailDrawer({
     preloadedCharacter,
   );
 
+  // Como abrimos/cerramos con pushState (sin ir al servidor), actualizamos
+  // el título de la pestaña en el cliente para que coincida con la URL.
+  const isOpen = characterId !== null;
+  const characterName = character?.name ?? null;
+  useEffect(() => {
+    if (!isOpen || !characterName) return;
+    document.title = `${characterName} · Star Wars`;
+    return () => {
+      document.title = DEFAULT_TITLE;
+    };
+  }, [isOpen, characterName]);
+
   const title = character?.name ?? (loading ? "Cargando personaje…" : "Detalle del personaje");
 
   return (
     <Drawer
-      open={characterId !== null}
+      open={isOpen}
       onClose={onClose}
       title={title}
       placement="right"

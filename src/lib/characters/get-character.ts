@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from "@apollo/client";
 import { cache } from "react";
 import type { CharacterDetailsFragment } from "@/gql/graphql";
 import { GET_CHARACTER_DETAIL } from "@/graphql/characters";
@@ -23,6 +24,8 @@ export const getCharacter = cache(async (id: string): Promise<CharacterResult> =
       ? { status: "found", character: data.person }
       : { status: "not-found" };
   } catch (error) {
+    // El API respondió pero rechazó el ID → no existe; cualquier otro caso es error.
+    if (CombinedGraphQLErrors.is(error)) return { status: "not-found" };
     console.error(`[getCharacter] No se pudo cargar el personaje ${id}`, error);
     return { status: "error" };
   }
