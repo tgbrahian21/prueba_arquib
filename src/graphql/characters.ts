@@ -81,19 +81,31 @@ export const CHARACTER_DETAILS_FRAGMENT = graphql(`
       id
       name
     }
-    filmConnection {
-      films {
-        ...FilmDetails
-      }
-    }
   }
 `);
 
-/** Detalle de un personaje con sus películas, directores y planetas. */
+/**
+ * Detalle de un personaje con sus películas, directores y planetas.
+ *
+ * El API publicado solo guarda el nombre de cada personaje (su `filmConnection`
+ * llega vacío), pero las películas sí traen su lista de personajes. Por eso
+ * pedimos `allFilms` (son pocas y quedan en caché) y nos quedamos con las que
+ * incluyen a este personaje: ver `getFilmsForCharacter`.
+ */
 export const GET_CHARACTER_DETAIL = graphql(`
   query GetCharacterDetail($id: ID!) {
     person(id: $id) {
       ...CharacterDetails
+    }
+    allFilms {
+      films {
+        ...FilmDetails
+        characterConnection {
+          characters {
+            id
+          }
+        }
+      }
     }
   }
 `);

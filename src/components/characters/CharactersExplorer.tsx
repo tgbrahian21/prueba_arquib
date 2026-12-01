@@ -1,12 +1,12 @@
 "use client";
 
 import { CharacterDetailDrawer } from "@/components/character-detail/CharacterDetailDrawer";
-import type { CharacterDetailsFragment } from "@/gql/graphql";
 import { Typography } from "antd";
 import { useState } from "react";
 import { useCharacterSearch } from "@/hooks/useCharacterSearch";
 import { useCharacterUrl } from "@/hooks/useCharacterUrl";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import type { CharacterDetail } from "@/lib/characters/character-detail";
 import { usePaginatedCharacters } from "@/hooks/usePaginatedCharacters";
 import { CharacterList } from "./CharacterList";
 import { CharacterSearch } from "./CharacterSearch";
@@ -15,7 +15,7 @@ import styles from "./CharactersExplorer.module.css";
 
 type CharactersExplorerProps = {
   /** Detalle resuelto en el servidor cuando la URL trae ?character=ID. */
-  preloadedCharacter: CharacterDetailsFragment | null;
+  preloadedCharacter: CharacterDetail | null;
 };
 
 /** Orquesta el listado: conecta los hooks de datos y la URL con los componentes visuales. */

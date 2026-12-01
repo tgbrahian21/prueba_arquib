@@ -29,8 +29,8 @@ export async function generateMetadata({ searchParams }: HomePageProps): Promise
   }
   if (result.status !== "found") return {};
 
-  const title = `${result.character.name} · Star Wars`;
-  const description = describeCharacter(result.character);
+  const title = `${result.detail.character.name} · Star Wars`;
+  const description = describeCharacter(result.detail);
   return { title, description, openGraph: { title, description } };
 }
 
@@ -38,7 +38,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const id = readCharacterId(await searchParams);
   // Entrada directa: el detalle se resuelve en el servidor y llega con el HTML.
   const result = id ? await getCharacter(id) : null;
-  const preloadedCharacter = result?.status === "found" ? result.character : null;
+  const preloadedCharacter = result?.status === "found" ? result.detail : null;
 
   return (
     <>

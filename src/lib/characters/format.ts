@@ -15,6 +15,13 @@ export function isPresent<T>(value: T | null | undefined): value is T {
   return value !== null && value !== undefined;
 }
 
+/** true si el API trae un valor real (no null, vacío ni "unknown"). */
+export function isKnown(value: string | number | null | undefined): boolean {
+  if (value === null || value === undefined) return false;
+  const text = String(value).trim().toLowerCase();
+  return text !== "" && text !== "unknown";
+}
+
 export function formatGender(gender: string | null | undefined): string {
   if (!gender || gender === "unknown") return "Desconocido";
   return GENDER_LABELS[gender] ?? gender;

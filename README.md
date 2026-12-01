@@ -17,7 +17,7 @@ Sitio para fanáticos de Star Wars hecho con **React 19 + Next.js 16 (App Router
 | Tipado | TypeScript estricto, sin `any`; tipos **generados desde el schema** con GraphQL Code Generator. |
 | Buscador (extra) | Búsqueda por nombre con **debounce** (400 ms), sin distinguir mayúsculas ni tildes. |
 | UX y accesibilidad (extra) | Tema oscuro con el amarillo de la saga, responsive (drawer a pantalla completa en móvil), foco atrapado dentro del drawer y devuelto al botón al cerrar, cierre con `Esc`, enlace "Saltar al contenido", textos para lectores de pantalla. |
-| Pruebas (extra) | 15 pruebas con Vitest + React Testing Library (componentes, hooks y un test de integración con `MockedProvider`). |
+| Pruebas (extra) | 22 pruebas con Vitest + React Testing Library (componentes, hooks y un test de integración con `MockedProvider`). |
 | SSR del detalle (extra) | El detalle se consulta en el servidor: la URL compartida trae `<title>`, `description` y Open Graph del personaje. |
 
 ## Cómo ejecutarlo
@@ -82,6 +82,7 @@ src/
 
 ## Decisiones técnicas
 
+- **El API publicado solo trae el nombre de cada personaje.** Hoy `swapi-graphql.netlify.app` toma sus datos de swapi.tech, cuyo listado de personajes incluye solo `uid`, `name` y `url`. Por eso `birthYear`, `gender`, `homeworld` y `filmConnection` llegan en `null`. Las películas, en cambio, sí llegan completas con su reparto (`characterConnection`), su director y sus planetas. La query del detalle pide `allFilms` (solo 6 o 7 películas, que quedan en caché) y se queda con las que incluyen al personaje (`getFilmsForCharacter`). La interfaz muestra solo los datos que existen y, si no hay datos biográficos, lo dice en vez de llenar la pantalla de "Desconocido". Si el API vuelve a traer los datos completos, se muestran sin cambiar código.
 - **La URL es la fuente de verdad del detalle.** El drawer se abre o cierra según `?character=ID`. Para cambiarla uso `window.history.pushState`, que Next.js integra con `useSearchParams`: la URL cambia sin pedir otra vez la página al servidor, así el drawer abre de inmediato con su skeleton. Elegí query param en lugar de una ruta `/characters/[id]` con *intercepting routes* porque es más simple, conserva el listado debajo y funciona igual al recargar.
 - **SSR solo donde aporta.** `page.tsx` es un Server Component: si la URL trae un personaje, lo consulta en el servidor (`registerApolloClient`) para generar los metadatos y le pasa los datos al drawer, que se muestra sin una segunda petición. `React.cache` evita que `generateMetadata` y la página consulten dos veces.
 - **Proxy `/api/graphql`.** El navegador nunca llama a SWAPI directamente: usa una Route Handler del mismo origen. Así no dependo de que el API externo tenga CORS, y el endpoint se cambia con una variable de entorno.

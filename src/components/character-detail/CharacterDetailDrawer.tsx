@@ -2,7 +2,7 @@
 
 import { Button, Drawer, Grid } from "antd";
 import { useEffect, useState } from "react";
-import type { CharacterDetailsFragment } from "@/gql/graphql";
+import type { CharacterDetail } from "@/lib/characters/character-detail";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useCharacterDetail } from "@/hooks/useCharacterDetail";
@@ -15,7 +15,7 @@ type CharacterDetailDrawerProps = {
   /** ID abierto según la URL; `null` significa cerrado. */
   characterId: string | null;
   /** Detalle precargado en el servidor cuando se entra directo a la URL. */
-  preloadedCharacter: CharacterDetailsFragment | null;
+  preloadedCharacter: CharacterDetail | null;
   onClose: () => void;
 };
 
@@ -33,7 +33,7 @@ export function CharacterDetailDrawer({
     setDisplayedId(characterId);
   }
 
-  const { character, loading, error, notFound, retry, retrying } = useCharacterDetail(
+  const { detail, loading, error, notFound, retry, retrying } = useCharacterDetail(
     displayedId,
     preloadedCharacter,
   );
@@ -41,7 +41,7 @@ export function CharacterDetailDrawer({
   // Como abrimos/cerramos con pushState (sin ir al servidor), actualizamos
   // el título de la pestaña en el cliente para que coincida con la URL.
   const isOpen = characterId !== null;
-  const characterName = character?.name ?? null;
+  const characterName = detail?.character.name ?? null;
   useEffect(() => {
     if (!isOpen || !characterName) return;
     document.title = `${characterName} · Star Wars`;
@@ -50,7 +50,7 @@ export function CharacterDetailDrawer({
     };
   }, [isOpen, characterName]);
 
-  const title = character?.name ?? (loading ? "Cargando personaje…" : "Detalle del personaje");
+  const title = detail?.character.name ?? (loading ? "Cargando personaje…" : "Detalle del personaje");
 
   return (
     <Drawer
@@ -71,7 +71,7 @@ export function CharacterDetailDrawer({
           onRetry={retry}
           retrying={retrying}
         />
-      ) : notFound || !character ? (
+      ) : notFound || !detail ? (
         <EmptyState
           description="No encontramos este personaje. Puede que el enlace no sea válido."
           action={
@@ -81,7 +81,7 @@ export function CharacterDetailDrawer({
           }
         />
       ) : (
-        <CharacterDetailContent character={character} />
+        <CharacterDetailContent detail={detail} />
       )}
     </Drawer>
   );
