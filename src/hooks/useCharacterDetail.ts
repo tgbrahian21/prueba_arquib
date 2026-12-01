@@ -1,6 +1,6 @@
 "use client";
 
-import { NetworkStatus } from "@apollo/client";
+import { CombinedGraphQLErrors, NetworkStatus } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 import { useCallback } from "react";
 import type { CharacterDetailsFragment } from "@/gql/graphql";
@@ -31,13 +31,18 @@ export function useCharacterDetail(
   }, [refetch]);
 
   const character = initial ?? data?.person ?? null;
+  // Si el API respondió con un error de GraphQL (p. ej. ID inválido) no tiene
+  // sentido reintentar: lo tratamos como "no encontrado". Los errores de red sí se reintentan.
+  const isGraphQLError = CombinedGraphQLErrors.is(error);
+  const notFound =
+    !character && !loading && (isGraphQLError || (data !== undefined && !data.person));
 
   return {
     character,
     loading: !character && loading,
     retrying: networkStatus === NetworkStatus.refetch,
-    error: character ? null : (error ?? null),
-    notFound: !initial && !loading && !error && data !== undefined && !data.person,
+    error: character || notFound ? null : (error ?? null),
+    notFound,
     retry,
   };
 }
