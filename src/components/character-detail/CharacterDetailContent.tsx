@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Avatar, Descriptions, Flex, Tag, Typography } from "antd";
+import { Avatar, Descriptions, Flex, Tag, Typography } from "antd";
 import type { CharacterDetail } from "@/lib/characters/character-detail";
 import { formatGender, formatValue, getInitials, isKnown } from "@/lib/characters/format";
 import { FilmList } from "./FilmList";
@@ -12,7 +12,7 @@ type CharacterDetailContentProps = {
 export function CharacterDetailContent({ detail }: CharacterDetailContentProps) {
   const { character, films } = detail;
 
-  // Solo mostramos los datos que el API realmente trae (puede no traer ninguno).
+  // La tabla siempre muestra todos los campos; los que el API no trae dicen "Desconocido".
   const items = [
     { key: "birthYear", label: "Año de nacimiento", value: character.birthYear },
     { key: "gender", label: "Género", value: character.gender, format: formatGender },
@@ -23,13 +23,11 @@ export function CharacterDetailContent({ detail }: CharacterDetailContentProps) 
     { key: "eyes", label: "Ojos", value: character.eyeColor },
     { key: "homeworld", label: "Planeta natal", value: character.homeworld?.name },
     { key: "species", label: "Especie", value: character.species?.name },
-  ]
-    .filter((item) => isKnown(item.value))
-    .map(({ key, label, value, unit, format }) => ({
-      key,
-      label,
-      children: format ? format(String(value)) : formatValue(value, unit),
-    }));
+  ].map(({ key, label, value, unit, format }) => ({
+    key,
+    label,
+    children: format ? format(value) : formatValue(value, unit),
+  }));
 
   return (
     <Flex vertical gap={28}>
@@ -61,16 +59,7 @@ export function CharacterDetailContent({ detail }: CharacterDetailContentProps) 
         <Typography.Title level={3} id="datos-titulo" style={{ fontSize: "1.1rem" }}>
           Datos generales
         </Typography.Title>
-        {items.length > 0 ? (
-          <Descriptions bordered size="small" column={{ xs: 1, sm: 2 }} items={items} />
-        ) : (
-          <Alert
-            type="info"
-            showIcon
-            title="El API no incluye datos biográficos de este personaje."
-            description="Solo publica su nombre y las películas en las que aparece."
-          />
-        )}
+        <Descriptions bordered size="small" column={{ xs: 1, sm: 2 }} items={items} />
       </section>
 
       <section aria-labelledby="peliculas-titulo">

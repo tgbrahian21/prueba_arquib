@@ -19,18 +19,16 @@ const onlyName: CharacterDetailsFragment = {
 };
 
 describe("CharacterDetailContent", () => {
-  it("avisa cuando el API no trae datos biográficos, sin llenar la tabla de 'Desconocido'", () => {
+  it("muestra la tabla de datos generales con 'Desconocido' cuando el API no trae datos", () => {
     render(<CharacterDetailContent detail={{ character: onlyName, films: [newHope] }} />);
 
-    expect(
-      screen.getByText("El API no incluye datos biográficos de este personaje."),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Desconocido")).not.toBeInTheDocument();
+    expect(screen.getByText("Año de nacimiento")).toBeInTheDocument();
+    expect(screen.getAllByText("Desconocido")).toHaveLength(9);
     expect(screen.getByRole("heading", { name: "Películas (1)" })).toBeInTheDocument();
     expect(screen.getByText("George Lucas")).toBeInTheDocument();
   });
 
-  it("muestra solo los datos que existen", () => {
+  it("muestra los datos que existen y 'Desconocido' en el resto", () => {
     render(
       <CharacterDetailContent
         detail={{ character: { ...onlyName, birthYear: "19BBY", height: 172 }, films: [] }}
@@ -39,6 +37,7 @@ describe("CharacterDetailContent", () => {
 
     expect(screen.getByText("19BBY")).toBeInTheDocument();
     expect(screen.getByText("172 cm")).toBeInTheDocument();
-    expect(screen.queryByText("Peso")).not.toBeInTheDocument();
+    expect(screen.getByText("Peso")).toBeInTheDocument();
+    expect(screen.getAllByText("Desconocido")).toHaveLength(7);
   });
 });
