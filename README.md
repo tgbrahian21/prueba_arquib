@@ -2,7 +2,7 @@
 
 Sitio para fanáticos de Star Wars hecho con **React 19 + Next.js 16 (App Router)**, **TypeScript**, **Apollo Client 4** y **Ant Design 6**. Consume el API pública de GraphQL [`swapi-graphql.netlify.app`](https://swapi-graphql.netlify.app/graphql).
 
-🔗 **Sitio desplegado:** _REEMPLAZAR_CON_URL_DE_VERCEL_
+🔗 **Sitio desplegado:** [prueba-arquib.vercel.app](https://prueba-arquib.vercel.app)
 
 ## Funcionalidades
 
