@@ -1,18 +1,22 @@
 "use client";
 
+import { CharacterDetailDrawer } from "@/components/character-detail/CharacterDetailDrawer";
+import type { CharacterDetailsFragment } from "@/gql/graphql";
+import { useCharacterUrl } from "@/hooks/useCharacterUrl";
 import { usePaginatedCharacters } from "@/hooks/usePaginatedCharacters";
 import { CharacterList } from "./CharacterList";
 import { LoadMore } from "./LoadMore";
 import styles from "./CharactersExplorer.module.css";
 
-/** Orquesta el listado: conecta los hooks de datos con los componentes visuales. */
-export function CharactersExplorer() {
-  const list = usePaginatedCharacters();
+type CharactersExplorerProps = {
+  /** Detalle resuelto en el servidor cuando la URL trae ?character=ID. */
+  preloadedCharacter: CharacterDetailsFragment | null;
+};
 
-  const handleSelect = (id: string) => {
-    // El detalle se implementa en la siguiente funcionalidad.
-    console.info("Personaje seleccionado", id);
-  };
+/** Orquesta el listado: conecta los hooks de datos y la URL con los componentes visuales. */
+export function CharactersExplorer({ preloadedCharacter }: CharactersExplorerProps) {
+  const list = usePaginatedCharacters();
+  const { selectedId, openCharacter, closeCharacter } = useCharacterUrl();
 
   return (
     <section className={styles.explorer} aria-labelledby="listado-titulo">
@@ -25,7 +29,7 @@ export function CharactersExplorer() {
         loading={list.loading}
         error={list.error}
         onRetry={list.retry}
-        onSelect={handleSelect}
+        onSelect={openCharacter}
       />
 
       {list.characters.length > 0 && (
@@ -38,6 +42,12 @@ export function CharactersExplorer() {
           onLoadMore={list.loadMore}
         />
       )}
+
+      <CharacterDetailDrawer
+        characterId={selectedId}
+        preloadedCharacter={preloadedCharacter}
+        onClose={closeCharacter}
+      />
     </section>
   );
 }
